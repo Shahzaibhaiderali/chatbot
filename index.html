@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sohail University - AI Chatbot</title>
+    <style>
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2e86c1;
+            --accent-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+        
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message {
+            max-width: 75%;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            background: white;
+            border: 1px solid #ddd;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .user-message {
+            background: var(--secondary-color);
+            color: white;
+            border-bottom-right-radius: 5px;
+            align-self: flex-end;
+        }
+        
+        .input-container {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        #user-input:focus {
+            border-color: var(--secondary-color);
+        }
+        
+        #send-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        
+        #send-button:hover {
+            background: var(--secondary-color);
+        }
+        
+        .typing-indicator {
+            display: none;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 18px;
+            padding: 12px 16px;
+            align-self: flex-start;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            float: left;
+            margin: 0 1px;
+            background-color: #9E9EA1;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        
+        .typing-indicator span:nth-of-type(1) {
+            animation: typing 1s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(2) {
+            animation: typing 1s 0.33s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(3) {
+            animation: typing 1s 0.66s infinite;
+        }
+        
+        @keyframes typing {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .source-indicator {
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+        
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .suggestion-chip {
+            background: #e8f4fc;
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 18px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .suggestion-chip:hover {
+            background: #d1e9fa;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+                width: 95%;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i>🎓</i> Sohail University AI Chatbot
+            </div>
+            <div class="subtitle">Ask me about courses, admissions, facilities and more</div>
+        </div>
+        
+        <div class="chat-container" id="chat-container">
+            <div class="message bot-message">
+                Hello! I'm the Sohail University assistant. How can I help you today?
+                <div class="source-indicator">University Knowledge Base</div>
+            </div>
+            
+            <div class="suggestions">
+                <div class="suggestion-chip" data-query="courses offered">Courses offered</div>
+                <div class="suggestion-chip" data-query="admission process">Admission process</div>
+                <div class="suggestion-chip" data-query="scholarships">Scholarships</div>
+                <div class="suggestion-chip" data-query="contact information">Contact information</div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Type your question here...">
+            <button id="send-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatContainer = document.getElementById('chat-container');
+            const userInput = document.getElementById('user-input');
+            const sendButton = document.getElementById('send-button');
+            const typingIndicator = document.getElementById('typing-indicator');
+            
+            // University knowledge base
+            const universityData = {
+                "courses": {
+                    "computer science": "We offer BSCS, MSCS, and PhD programs with specializations in AI, Data Science, and Cybersecurity. The program is accredited by the Higher Education Commission.",
+                    "business administration": "Our business school offers BBA, MBA, and DBA programs with evening and weekend classes available. We have AACSB accreditation.",
+                    "engineering": "We offer electrical, mechanical, and civil engineering programs with state-of-the-art labs. All programs are PEC accredited.",
+                    "medical": "We have MBBS, BDS, and nursing programs with teaching hospital facilities. Our medical program is recognized by PMDC."
+                },
+                "admission": {
+                    "requirements": "Minimum 50% marks in previous degree, entrance test, and interview for most programs. Specific requirements may vary by department.",
+                    "deadline": "Fall semester admissions close on July 31st, Spring semester on December 15th. Late applications may be accepted with a fee.",
+                    "process": "Submit online application, appear for entrance test, attend interview, submit documents. The complete process takes 2-3 weeks."
+                },
+                "facilities": {
+                    "library": "Open 8AM-10PM, with over 50,000 books and online journal access. 24/7 digital resources available.",
+                    "hostels": "Separate hostels for boys and girls with mess facilities available. Rooms are available on single, double, and triple occupancy basis.",
+                    "labs": "Computer labs open 24/7 for enrolled students with high-speed internet. Specialized labs for each department."
+                },
+                "contact": {
+                    "address": "123 Education Street, Knowledge City, Pakistan. The campus is located near the city center with easy access to public transport.",
+                    "phone": "Admission Office: +92-XXX-XXXXXXX, Administration: +92-XXX-XXXXXXX. Call between 9AM-5PM on working days.",
+                    "email": "info@sohailuniversity.edu.pk for general inquiries, admission@sohailuniversity.edu.pk for admission related queries."
+                },
+                "scholarships": {
+                    "merit": "Merit scholarships cover 25-100% of tuition for students with 90%+ marks in previous degree. Renewable each semester with 3.5+ GPA.",
+                    "need": "Need-based scholarships available for students from low-income families. Documentation of family income required.",
+                    "deadline": "Scholarship applications are due two weeks before the start of each semester."
+                }
+            };
+            
+            // Suggestion chips event listeners
+            document.querySelectorAll('.suggestion-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    userInput.value = this.getAttribute('data-query');
+                    sendMessage();
+                });
+            });
+            
+            // Send message on button click
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Send message on Enter key
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (message === '') return;
+                
+                // Add user message to chat
+                addMessage(message, 'user');
+                userInput.value = '';
+                
+                // Show typing indicator
+                typingIndicator.style.display = 'block';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // Process message after a short delay
+                setTimeout(() => {
+                    typingIndicator.style.display = 'none';
+                    const response = generateResponse(message);
+                    addMessage(response.answer, 'bot', response.source);
+                    
+                    // Add suggestions if it's a bot message
+                    if (response.source === 'university_knowledge_base') {
+                        addSuggestions();
+                    }
+                }, 1000);
+            }
+            
+            function addMessage(text, sender, source = null) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender === 'bot' ? 'bot-message' : 'user-message');
+                messageDiv.textContent = text;
+                
+                if (source) {
+                    const sourceDiv = document.createElement('div');
+                    sourceDiv.classList.add('source-indicator');
+                    sourceDiv.textContent = source === 'university_knowledge_base' ? 'University Knowledge Base' : 'Internet Search';
+                    messageDiv.appendChild(sourceDiv);
+                }
+                
+                chatContainer.insertBefore(messageDiv, typingIndicator);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+            
+            function addSuggestions() {
+                const suggestionsDiv = document.createElement('div');
+                suggestionsDiv.classList.add('suggestions');
+                
+                const suggestions = [
+                    'Hostel facilities',
+                    'Fee structure',
+                    'Faculty information',
+                    'Campus tour'
+                ];
+                
+                suggestions.forEach(suggestion => {
+                    const chip = document.createElement('div');
+                    chip.classList.add('suggestion-chip');
+                    chip.setAttribute('data-query', suggestion);
+                    chip.textContent = suggestion;
+                    chip.addEventListener('click', function() {
+                        userInput.value = this.getAttribute('data-query');
+                        sendMessage();
+                    });
+                    suggestionsDiv.appendChild(chip);
+                });
+                
+                chatContainer.insertBefore(suggestionsDiv, typingIndicator);
+            }
+            
+            function generateResponse(query) {
+                const lowerQuery = query.toLowerCase();
+                
+                // Check university knowledge base first
+                for (const category in universityData) {
+                    for (const keyword in universityData[category]) {
+                        if (lowerQuery.includes(keyword)) {
+                            return {
+                                answer: universityData[category][keyword],
+                                source: 'university_knowledge_base'
+                            };
+                        }
+                    }
+                }
+                
+                // Check for specific question patterns
+                if (lowerQuery.includes('fee') || lowerQuery.includes('tuition') || lowerQuery.includes('cost')) {
+                    return {
+                        answer: "Tuition fees vary by program. Undergraduate programs range from PKR 40,000-60,000 per semester, while graduate programs range from PKR 50,000-80,000 per semester. For exact fee structure, please contact the admissions office.",
+                        source: 'university_knowledge_base'
+                    };
+                }
+                
+                if (lowerQuery.includes('faculty') || lowerQuery.includes('professor') || lowerQuery.includes('teacher')) {
+                    return {
+                        answer: "Our university has over 200 highly qualified faculty members, with 60% holding PhD degrees from renowned international universities. The student-faculty ratio is 15:1.",
+                        source: 'university_knowledge_base'
+                    };
+                }
+                
+                if (lowerQuery.includes('timing') || lowerQuery.includes('schedule') || lowerQuery.includes('hour')) {
+                    return {
+                        answer: "University offices are open from 8:00 AM to 4:00 PM, Monday to Friday. Classes are scheduled between 8:30 AM and 7:00 PM. The library remains open until 10:00 PM.",
+                        source: 'university_knowledge_base'
+                    };
+                }
+                
+                // If no match found in university data, simulate internet search
+                return {
+                    answer: simulateInternetSearch(query),
+                    source: 'internet_search'
+                };
+            }
+            
+            function simulateInternetSearch(query) {
+                // In a real implementation, this would call an API
+                const responses = [
+                    `I found some information about "${query}" from external sources. For accurate and detailed information, please visit the official Sohail University website or contact the administration.`,
+                    `According to available information, Sohail University has policies regarding "${query}". For the most current and precise details, I recommend contacting the university directly.`,
+                    `My search shows that "${query}" is addressed in the university's policies. For specific information, please check the university's official resources or contact the relevant department.`
+                ];
+                
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+        });
+    </script>
+</body>
+</html>
